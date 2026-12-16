@@ -2,7 +2,7 @@
 
 A full-stack machine learning workbench for reproducible classification experiments, model comparison, version management, inference, and basic monitoring.
 
-**[Public demo](https://modelforge.vercel.app)** · **[Source code](https://github.com/akash-decoder/modelforge)**
+**[Public demo](https://modelforge-blush.vercel.app)** · **[Source code](https://github.com/akash-decoder/modelforge)**
 
 The public demo uses a real exported scikit-learn KNN model. It computes predictions in the browser using development vectors and lets you replay every frozen holdout example. It does not pretend to train or persist models on Vercel. Run the Python service locally for CSV training, the SQLite registry, promotion/rollback and persistent request monitoring.
 
