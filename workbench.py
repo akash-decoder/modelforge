@@ -4,7 +4,6 @@ import hashlib
 import io
 import json
 import math
-import sqlite3
 import time
 import uuid
 from pathlib import Path
@@ -12,15 +11,11 @@ from pathlib import Path
 import joblib
 import numpy as np
 import sklearn
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression
+from modeling import select_model
+from storage import connect
+from tracking import track
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
-from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
-from sklearn.neighbors import KNeighborsClassifier
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-from threadpoolctl import threadpool_limits
+from sklearn.model_selection import train_test_split
 
 from train import SEED
 
@@ -59,21 +54,18 @@ def parse_csv(content, target):
 
 
 class Registry:
-    def __init__(self, root):
+    def __init__(self, root, dsn=None):
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.db = self.root / "registry.sqlite3"
+        self.dsn = dsn
         with self.connect() as conn:
-            conn.executescript("""
-                CREATE TABLE IF NOT EXISTS models(id TEXT PRIMARY KEY, created REAL NOT NULL, report TEXT NOT NULL);
-                CREATE TABLE IF NOT EXISTS active(slot INTEGER PRIMARY KEY CHECK(slot=1), id TEXT NOT NULL REFERENCES models(id));
-                CREATE TABLE IF NOT EXISTS requests(model_id TEXT NOT NULL, elapsed_ms REAL NOT NULL, outside INTEGER NOT NULL, created REAL NOT NULL);
-            """)
+            conn.execute("CREATE TABLE IF NOT EXISTS models(id TEXT PRIMARY KEY, created DOUBLE PRECISION NOT NULL, report TEXT NOT NULL)")
+            conn.execute("CREATE TABLE IF NOT EXISTS active(slot INTEGER PRIMARY KEY CHECK(slot=1), id TEXT NOT NULL REFERENCES models(id))")
+            conn.execute("CREATE TABLE IF NOT EXISTS requests(model_id TEXT NOT NULL, elapsed_ms DOUBLE PRECISION NOT NULL, outside INTEGER NOT NULL, created DOUBLE PRECISION NOT NULL)")
 
     def connect(self):
-        conn = sqlite3.connect(self.db, timeout=15)
-        conn.execute("PRAGMA foreign_keys=ON")
-        return conn
+        return connect(self.db, self.dsn)
 
     def list(self):
         with self.connect() as conn:
@@ -81,36 +73,25 @@ class Registry:
             return {"active": active[0] if active else None,
                     "models": [json.loads(row[0]) for row in conn.execute("SELECT report FROM models ORDER BY created DESC")]}
 
-    def train(self, content, target, name):
+    def train(self, content, target, name, tune=True, deep=False):
         X, y, features = parse_csv(content, target)
         dev, holdout = train_test_split(np.arange(len(y)), test_size=.2, stratify=y, random_state=SEED)
         if np.isnan(X[dev]).all(axis=0).any():
             raise ValueError("A feature has no observed development values")
-        cv = StratifiedKFold(5, shuffle=True, random_state=SEED)
-        candidates = {
-            "logistic": make_pipeline(SimpleImputer(strategy="median", keep_empty_features=True), StandardScaler(), LogisticRegression(max_iter=2000)),
-            "random_forest": make_pipeline(SimpleImputer(strategy="median", keep_empty_features=True), RandomForestClassifier(n_estimators=100, random_state=SEED, n_jobs=1)),
-            "knn": make_pipeline(SimpleImputer(strategy="median", keep_empty_features=True), StandardScaler(), KNeighborsClassifier(n_neighbors=3, weights="distance")),
-        }
-        scores = {}
-        with threadpool_limits(limits=1):
-            for key, model in candidates.items():
-                fold = cross_val_score(model, X[dev], y[dev], cv=cv, scoring="f1_macro", error_score="raise")
-                scores[key] = {"mean": float(fold.mean()), "sd": float(fold.std()), "folds": fold.tolist()}
-            winner = max(scores, key=lambda key: scores[key]["mean"])
-            model = candidates[winner].fit(X[dev], y[dev])
-            predicted = model.predict(X[holdout])
+        winner, model, scores, trials = select_model(X[dev], y[dev], tune=tune, deep=deep)
+        predicted = model.predict(X[holdout])
         identifier = uuid.uuid4().hex
         report = {"id": identifier, "name": name, "created": time.time(), "dataset_sha256": hashlib.sha256(content.encode()).hexdigest(),
                   "features": features, "labels": model.classes_.tolist(), "winner": winner, "development": len(dev), "holdout": len(holdout),
                   "cv_macro_f1": scores, "test_accuracy": float(accuracy_score(y[holdout], predicted)),
                   "test_macro_f1": float(f1_score(y[holdout], predicted, average="macro")),
                   "confusion_matrix": confusion_matrix(y[holdout], predicted, labels=model.classes_).tolist(),
-                  "seed": SEED, "sklearn": sklearn.__version__}
+                  "seed": SEED, "sklearn": sklearn.__version__, "tuned": tune, "trials": trials}
         artifact = self.root / (identifier + ".joblib")
         joblib.dump({"model": model, "low": np.nanmin(X[dev], axis=0), "high": np.nanmax(X[dev], axis=0),
                      "features": features}, artifact)
         try:
+            report["tracking"] = track(report)
             with self.connect() as conn:
                 conn.execute("INSERT INTO models VALUES(?,?,?)", (identifier, report["created"], json.dumps(report)))
         except Exception:

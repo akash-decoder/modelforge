@@ -9,3 +9,5 @@ mlartifacts/
 mlruns/
 node_modules/
 state/
+!.env.example
+examples/iris.csv

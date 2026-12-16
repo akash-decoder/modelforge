@@ -1,0 +1,3 @@
+-r requirements.txt
+psycopg[binary]==3.3.10
+mlflow-skinny==3.18.1

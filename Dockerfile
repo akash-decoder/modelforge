@@ -9,9 +9,10 @@ RUN npm run build
 
 FROM python:3.12-slim
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY api.py train.py workbench.py ./
+COPY requirements.txt requirements-ml.txt ./
+ARG INSTALL_ML=0
+RUN pip install --no-cache-dir -r requirements.txt && if [ "$INSTALL_ML" = "1" ]; then pip install --no-cache-dir "psycopg[binary]==3.3.10" "mlflow-skinny==3.18.1" && pip install --no-cache-dir "torch==2.15.0" --index-url https://download.pytorch.org/whl/cpu; fi
+COPY api.py train.py workbench.py modeling.py storage.py tracking.py security.py ./
 COPY reports ./reports
 COPY --from=frontend /app/dist ./dist
 RUN python train.py && mkdir -p /app/state && useradd --create-home --uid 10001 mf && chown -R mf:mf /app/state
