@@ -4,11 +4,11 @@ A full-stack machine learning workbench for reproducible classification experime
 
 **[Public demo](https://modelforge-blush.vercel.app)** · **[Source code](https://github.com/akash-decoder/modelforge)**
 
-The public demo uses a real exported scikit-learn KNN model. It computes predictions in the browser using development vectors and lets you replay every frozen holdout example. It does not pretend to train or persist models on Vercel. Run the Python service locally or on your own authenticated server for CSV training, hyperparameter search, optional PyTorch and MLflow, SQLite/PostgreSQL registry, promotion/rollback and persistent request monitoring. The Vercel demo stays read-only.
+The public demo uses a real exported scikit-learn KNN model. It computes predictions in the browser using development vectors and lets you replay every frozen holdout example. It does not pretend to train or persist models on Vercel. Run the Python service locally or on your own authenticated server for CSV training, hyperparameter search, optional PyTorch and MLflow, SQLite/PostgreSQL registry, promotion/rollback and persistent request monitoring. The Vercel demo stays read-only. Open the Experiments page and select **Tuned Iris example** to inspect the real exported 11-configuration comparison and holdout evaluation. Regenerate this report with `python export_iris.py` after installing PyTorch.
 
 ![ModelForge dashboard in local mode](docs/dashboard.png)
 
-![Hyperparameter search and holdout evaluation on a synthetic 40-row smoke test](docs/experiments.png)
+![Hyperparameter search and holdout evaluation on the Iris dataset](docs/experiments.png)
 
 ## Benchmark
 

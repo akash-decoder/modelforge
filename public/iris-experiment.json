@@ -1,0 +1,192 @@
+{
+  "name": "Iris classification",
+  "dataset_sha256": "e404da8a0348eaa780e968c07a8f4dc90fe90eea54ddceeb5b444ce0caae8d30",
+  "features": [
+    "sepal_length",
+    "sepal_width",
+    "petal_length",
+    "petal_width"
+  ],
+  "labels": [
+    "setosa",
+    "versicolor",
+    "virginica"
+  ],
+  "winner": "knn",
+  "development": 120,
+  "holdout": 30,
+  "cv_macro_f1": {
+    "logistic": {
+      "mean": 0.9663367569249923,
+      "sd": 0.03162306668752773,
+      "folds": [
+        1.0,
+        1.0,
+        0.9581699346405229,
+        0.9581699346405229,
+        0.9153439153439153
+      ],
+      "params": {
+        "logisticregression__C": 10
+      }
+    },
+    "random_forest": {
+      "mean": 0.9494055399937753,
+      "sd": 0.03172953563462674,
+      "folds": [
+        0.9581699346405229,
+        1.0,
+        0.9581699346405229,
+        0.9153439153439153,
+        0.9153439153439153
+      ],
+      "params": {
+        "randomforestclassifier__max_depth": 4
+      }
+    },
+    "knn": {
+      "mean": 0.9665359477124185,
+      "sd": 0.016732026143790834,
+      "folds": [
+        0.9581699346405229,
+        1.0,
+        0.9581699346405229,
+        0.9581699346405229,
+        0.9581699346405229
+      ],
+      "params": {
+        "kneighborsclassifier__n_neighbors": 3
+      }
+    },
+    "pytorch": {
+      "mean": 0.9073762838468721,
+      "sd": 0.049365569831967354,
+      "folds": [
+        0.9581699346405229,
+        0.9153439153439153,
+        0.8306878306878307,
+        0.8745098039215686,
+        0.9581699346405229
+      ],
+      "params": {
+        "torchclassifier__hidden": 16
+      }
+    }
+  },
+  "test_accuracy": 0.9666666666666667,
+  "test_macro_f1": 0.9665831244778613,
+  "confusion_matrix": [
+    [
+      10,
+      0,
+      0
+    ],
+    [
+      0,
+      10,
+      0
+    ],
+    [
+      0,
+      1,
+      9
+    ]
+  ],
+  "seed": 42,
+  "sklearn": "1.8.0",
+  "tuned": true,
+  "trials": [
+    {
+      "algorithm": "logistic",
+      "params": {
+        "logisticregression__C": 0.1
+      },
+      "mean": 0.9158076563958917,
+      "sd": 0.0465520416719404
+    },
+    {
+      "algorithm": "logistic",
+      "params": {
+        "logisticregression__C": 1
+      },
+      "mean": 0.9579707438530969,
+      "sd": 0.02677171608964413
+    },
+    {
+      "algorithm": "logistic",
+      "params": {
+        "logisticregression__C": 10
+      },
+      "mean": 0.9663367569249923,
+      "sd": 0.03162306668752773
+    },
+    {
+      "algorithm": "random_forest",
+      "params": {
+        "randomforestclassifier__max_depth": 4
+      },
+      "mean": 0.9494055399937753,
+      "sd": 0.03172953563462674
+    },
+    {
+      "algorithm": "random_forest",
+      "params": {
+        "randomforestclassifier__max_depth": 10
+      },
+      "mean": 0.9494055399937753,
+      "sd": 0.03172953563462674
+    },
+    {
+      "algorithm": "random_forest",
+      "params": {
+        "randomforestclassifier__max_depth": null
+      },
+      "mean": 0.9494055399937753,
+      "sd": 0.03172953563462674
+    },
+    {
+      "algorithm": "knn",
+      "params": {
+        "kneighborsclassifier__n_neighbors": 3
+      },
+      "mean": 0.9665359477124185,
+      "sd": 0.016732026143790834
+    },
+    {
+      "algorithm": "knn",
+      "params": {
+        "kneighborsclassifier__n_neighbors": 5
+      },
+      "mean": 0.9579707438530969,
+      "sd": 0.02677171608964413
+    },
+    {
+      "algorithm": "knn",
+      "params": {
+        "kneighborsclassifier__n_neighbors": 7
+      },
+      "mean": 0.9415686274509805,
+      "sd": 0.02033236583878851
+    },
+    {
+      "algorithm": "pytorch",
+      "params": {
+        "torchclassifier__hidden": 16
+      },
+      "mean": 0.9073762838468721,
+      "sd": 0.049365569831967354
+    },
+    {
+      "algorithm": "pytorch",
+      "params": {
+        "torchclassifier__hidden": 32
+      },
+      "mean": 0.9072424525365701,
+      "sd": 0.04165165487963096
+    }
+  ],
+  "tracking": {
+    "status": "disabled"
+  },
+  "dataset": "scikit-learn Iris (150 examples; 4 numeric features; 3 classes)"
+}
