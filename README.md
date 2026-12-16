@@ -22,6 +22,10 @@ The public demo uses a real exported scikit-learn KNN model. It computes predict
 
 Selected model holdout accuracy: **98.61% (355 / 360)**. Holdout macro F1: **98.59%**. Five errors are visible in the dashboard, including three actual 8s classified as 1. These scores are specific to this dataset and split, not a claim about performance on arbitrary images. Neighbor vote shares are not calibrated probabilities.
 
+## Data science case study
+
+[Choose a churn outreach threshold](examples/churn-cost.md) using a synthetic time split, explicit costs and a held-out comparison against contact-all/none and the default threshold. This is a reproducible decision exercise, not customer data or evidence of retention lift.
+
 ## Local setup
 
 Requirements: Python 3.12 and Node.js 22. Do not expose the unauthenticated local API to the public internet.

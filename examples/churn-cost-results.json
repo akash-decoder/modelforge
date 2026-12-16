@@ -1,0 +1,45 @@
+{
+  "dataset": "synthetic customer cohorts",
+  "seed": 42,
+  "cohorts": {
+    "train_1_to_8": 1600,
+    "validation_9_to_10": 400,
+    "holdout_11_to_12": 400
+  },
+  "cost_assumptions": {
+    "missed_churn": 20,
+    "unnecessary_contact": 2
+  },
+  "threshold_selected_on_validation": 0.05,
+  "holdout_average_precision": 0.41661,
+  "holdout_policy": {
+    "contact_none": {
+      "contacts": 0,
+      "true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 76,
+      "cost": 1520
+    },
+    "contact_all": {
+      "contacts": 400,
+      "true_positives": 76,
+      "false_positives": 324,
+      "false_negatives": 0,
+      "cost": 648
+    },
+    "default_0_50": {
+      "contacts": 5,
+      "true_positives": 2,
+      "false_positives": 3,
+      "false_negatives": 74,
+      "cost": 1486
+    },
+    "selected": {
+      "contacts": 336,
+      "true_positives": 74,
+      "false_positives": 262,
+      "false_negatives": 2,
+      "cost": 564
+    }
+  }
+}
