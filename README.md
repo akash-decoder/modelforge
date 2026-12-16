@@ -10,6 +10,13 @@ The public demo uses a real exported scikit-learn KNN model. It computes predict
 
 ![Hyperparameter search and holdout evaluation on the Iris dataset](docs/experiments.png)
 
+## Engineering case study
+
+- **Problem:** A high score tells you little if the same data helped choose the model and measure its final performance.
+- **Decision:** Compare candidates with cross-validation on development data, then evaluate the selected pipeline on a separate holdout.
+- **Verification:** [Reproduce the benchmark](#verification) and replay a misclassified digit in the public demo. The browser engine matched all 360 frozen predictions, including five errors.
+- **Next:** Validate on independently collected data. The [churn case study](examples/churn-cost.md) shows how different decision costs can matter more than a single model score.
+
 ## Benchmark
 
 [Scikit-learn's built-in handwritten digits dataset](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html) (UCI Optical Recognition of Handwritten Digits) has 1,797 examples, 64 features (8 × 8 pixels) and 10 classes. A fixed stratified 80/20 split separates 1,437 development samples from 360 holdout samples. Selection uses five-fold stratified cross-validation on the development set; the holdout evaluates only the selected pipeline.
