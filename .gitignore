@@ -1,0 +1,11 @@
+*.db
+*.pyc
+.env*
+.venv/
+__pycache__/
+artifacts/
+dist/
+mlartifacts/
+mlruns/
+node_modules/
+state/
