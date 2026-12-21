@@ -1,0 +1,10 @@
+CPU only: 1 x 1
+CPU only: 7 x 31
+CPU only: 16 x 16
+CPU only: 17 x 33
+CPU only: 33 x 15
+Five synthetic shapes passed
+CPU only: 360 x 1437
+517,320 distances matched NumPy exactly
+360 predictions matched the frozen model, 355 correct
+4 ties at the k=3 boundary

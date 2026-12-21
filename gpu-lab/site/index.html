@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>KernelLab · ModelForge GPU experiments</title>
+    <meta
+      name="description"
+      content="Explore handwritten digits, compare WebGPU and GLSL against a CPU reference, and inspect three CUDA distance kernels by Al Alif Akash."
+    />
+    <meta
+      property="og:title"
+      content="KernelLab · ModelForge GPU experiments"
+    />
+    <meta
+      property="og:description"
+      content="Draw a digit, inspect the nearest matches and benchmark half a million distances in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="mark.svg" />
+    <link
+      rel="preload"
+      href="inter.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" type="module"></script>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#explorer"
+          ><img src="mark.svg" alt="" />KernelLab</a
+        >
+        <nav aria-label="Workspace">
+          <a href="#explorer"><i data-i="grid"></i>Explorer</a
+          ><a href="#benchmark"><i data-i="activity"></i>Benchmark</a
+          ><a href="#cuda"><i data-i="code"></i>CUDA kernels</a>
+        </nav>
+        <a
+          class="git"
+          href="https://github.com/akash-decoder/modelforge/tree/main/gpu-lab"
+          target="_blank"
+          rel="noopener"
+          ><i data-i="github"></i>GitHub<i data-i="out"></i
+        ></a>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <noscript>Enable JavaScript to load the classifier.</noscript>
+      <p id="error" hidden role="alert"></p>
+      <section id="explorer">
+        <div class="heading">
+          <div>
+            <h1>Digit explorer</h1>
+            <p>
+              See how a handwritten digit compares with 1,437 reference images.
+            </p>
+          </div>
+          <a id="quick" class="btn" href="#benchmark"
+            ><i data-i="play"></i>Run benchmark</a
+          >
+        </div>
+        <div class="lab">
+          <div class="input">
+            <div class="row">
+              <h2>Input digit</h2>
+              <div class="toggle">
+                <button id="dataset" aria-pressed="true">
+                  <i data-i="db"></i>Sample</button
+                ><button id="draw" aria-pressed="false">
+                  <i data-i="pen"></i>Draw
+                </button>
+              </div>
+            </div>
+            <div class="board">
+              <canvas
+                id="digit"
+                width="480"
+                height="480"
+                aria-label="8 by 8 input digit"
+              ></canvas>
+            </div>
+            <div class="row" id="sample">
+              <button id="prev" class="square" aria-label="Previous sample">
+                <i data-i="left"></i></button
+              ><button id="shuffle" title="Random sample">
+                <i data-i="shuffle"></i><span id="counter"></span></button
+              ><button id="next" class="square" aria-label="Next sample">
+                <i data-i="right"></i>
+              </button>
+            </div>
+            <div class="row" id="drawing" hidden>
+              <span>Draw on the grid</span
+              ><button id="clear"><i data-i="trash"></i>Clear</button>
+            </div>
+          </div>
+          <div class="matches">
+            <div class="row">
+              <h2>Nearest neighbors</h2>
+              <label class="select"
+                ><select id="k" aria-label="Neighbor count">
+                  <option value="1">k = 1</option>
+                  <option selected value="3">k = 3</option>
+                  <option value="5">k = 5</option></select
+                ><i data-i="down"></i
+              ></label>
+            </div>
+            <div id="neighbors"></div>
+            <div id="verdict" aria-live="polite"></div>
+            <div class="explain">
+              <i data-i="info"></i><span id="explain"></span>
+            </div>
+          </div>
+        </div>
+        <div class="samples">
+          <div class="row">
+            <h2>Sample browser</h2>
+            <div class="options">
+              <label class="select"
+                ><select id="filter" aria-label="Filter samples">
+                  <option value="all">All samples</option>
+                  <option value="wrong">Errors at k = 3</option></select
+                ><i data-i="down"></i
+              ></label>
+              <button class="square" id="back" aria-label="Previous set">
+                <i data-i="left"></i></button
+              ><button class="square" id="forward" aria-label="Next set">
+                <i data-i="right"></i>
+              </button>
+            </div>
+          </div>
+          <div id="strip"></div>
+        </div>
+      </section>
+      <section id="benchmark" hidden>
+        <div class="heading">
+          <div>
+            <h1>Browser benchmark</h1>
+            <p>Measure 517,320 squared distances on this device.</p>
+          </div>
+          <button id="run" class="btn">
+            <i data-i="play"></i><span>Start benchmark</span>
+          </button>
+        </div>
+        <div class="paper">
+          <div class="row">
+            <h2>Execution time</h2>
+            <button class="secondary" id="export" disabled>
+              <i data-i="save"></i>Export JSON
+            </button>
+          </div>
+          <div id="results"></div>
+          <div class="explain">
+            <i data-i="info"></i
+            ><span id="status" role="status"
+              >Start a run to test browser support and check each output against
+              the CPU.</span
+            >
+          </div>
+        </div>
+        <article>
+          <h2>How the test works</h2>
+          <p>
+            Each backend compares 360 queries with 1,437 reference images. A
+            distance sums 64 squared pixel differences. Every timed run must
+            return identical integer results to the CPU reference.
+          </p>
+          <p>
+            Each row shows the median of five runs after a warmup. Timing
+            includes dispatch and readback into JavaScript. It excludes pipeline
+            setup, input uploads, verification and voting. Browser drivers may
+            use software rendering. The measurements apply to this session only.
+          </p>
+          <a class="inline" href="#cuda"
+            >Inspect the native CUDA kernels <i data-i="right"></i
+          ></a>
+        </article>
+      </section>
+      <section id="cuda" hidden>
+        <div class="heading">
+          <div>
+            <h1>CUDA kernels</h1>
+            <p>Three memory layouts for the same distance calculation.</p>
+          </div>
+          <a
+            class="btn"
+            target="_blank"
+            rel="noopener"
+            href="https://colab.research.google.com/github/akash-decoder/modelforge/blob/main/gpu-lab/ModelForge_GPU.ipynb"
+            >Open in Colab <i data-i="out"></i
+          ></a>
+        </div>
+        <div class="paper">
+          <div class="row">
+            <div id="variants">
+              <button aria-pressed="true">Direct</button
+              ><button aria-pressed="false">Tiled</button
+              ><button aria-pressed="false">Padded</button>
+            </div>
+            <a
+              class="inline"
+              href="https://github.com/akash-decoder/modelforge/blob/main/gpu-lab/distances.cu"
+              target="_blank"
+              rel="noopener"
+              >Source <i data-i="out"></i
+            ></a>
+          </div>
+          <p id="method"></p>
+          <pre tabindex="0"><code id="snippet"></code></pre>
+        </div>
+        <article>
+          <h2>What has been verified?</h2>
+          <p>
+            All three kernels compiled for sm_75 and sm_80. The C++ CPU
+            reference matched NumPy on every distance and reproduced all 360
+            predictions, including the five misclassifications.
+          </p>
+          <p>
+            NVIDIA hardware timings are still pending. Select a GPU runtime in
+            the notebook to check the CUDA outputs and measure kernel time with
+            CUDA events. The browser benchmark measures a different workload
+            that includes readback.
+          </p>
+        </article>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>ModelForge <b>/</b> GPU Lab</span
+      ><a href="https://github.com/akash-decoder" target="_blank" rel="noopener"
+        >Al Alif Akash <i data-i="out"></i
+      ></a>
+    </footer>
+    <dialog id="detail">
+      <div class="row">
+        <h2>Neighbor details</h2>
+        <button id="close" class="square" aria-label="Close">
+          <i data-i="close"></i>
+        </button>
+      </div>
+      <div id="detailbody"></div>
+    </dialog>
+  </body>
+</html>

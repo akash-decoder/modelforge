@@ -1,0 +1,9 @@
+cpu
+gpu
+__pycache__/
+*.ncu-rep
+benchmark.json
+.ipynb_checkpoints/
+
+site/digits.bin
+site/kernel.txt
